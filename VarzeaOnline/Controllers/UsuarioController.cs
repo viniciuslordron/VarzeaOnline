@@ -1,4 +1,5 @@
 using System;
+using System.Data.Entity.Validation;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -98,6 +99,14 @@ namespace VarzeaOnline.Controllers
                     return View();
                 }
 
+                if (nome.Trim().Length < 3)
+                {
+                    ViewBag.Erro = "O nome deve ter pelo menos 3 caracteres.";
+                    ViewBag.NomeValue = nome;
+                    ViewBag.EmailValue = email;
+                    return View();
+                }
+
                 if (senha.Length < 6)
                 {
                     ViewBag.Erro = "A senha deve ter pelo menos 6 caracteres.";
@@ -141,9 +150,21 @@ namespace VarzeaOnline.Controllers
                 TempData["Sucesso"] = "Conta criada com sucesso! Bem-vindo, " + usuario.Nome + "!";
                 return RedirectToAction("Index", "Campeonato");
             }
+            catch (DbEntityValidationException ex)
+            {
+                var mensagens = ex.EntityValidationErrors
+                    .SelectMany(e => e.ValidationErrors)
+                    .Select(e => e.ErrorMessage);
+                ViewBag.Erro = string.Join(" ", mensagens);
+                ViewBag.NomeValue = nome;
+                ViewBag.EmailValue = email;
+                return View();
+            }
             catch (Exception ex)
             {
                 ViewBag.Erro = "Erro ao processar: " + ex.Message;
+                ViewBag.NomeValue = nome;
+                ViewBag.EmailValue = email;
                 return View();
             }
         }
