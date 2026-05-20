@@ -1,35 +1,348 @@
-﻿@{
+@{
     ViewBag.Title = "Inicio";
+
+    // LogoId is the api-football team id. Public CDN pattern:
+    // https://media.api-sports.io/football/teams/{id}.png
+    // The <img> falls back to the colored monogram chip via onerror,
+    // so a bad id just degrades to the original chip rendering.
+    var clubs = new[] {
+        new { Sigla = "MCI", Nome = "Manchester City",  Cor = "#6CABDD", Txt = "#0a0e14", LogoId =  50 },
+        new { Sigla = "ARS", Nome = "Arsenal",          Cor = "#EF0107", Txt = "#fff",    LogoId =  42 },
+        new { Sigla = "LIV", Nome = "Liverpool",        Cor = "#C8102E", Txt = "#fff",    LogoId =  40 },
+        new { Sigla = "MUN", Nome = "Man. United",      Cor = "#DA291C", Txt = "#fff",    LogoId =  33 },
+        new { Sigla = "CHE", Nome = "Chelsea",          Cor = "#034694", Txt = "#fff",    LogoId =  49 },
+        new { Sigla = "RMA", Nome = "Real Madrid",      Cor = "#FEBE10", Txt = "#0a0e14", LogoId = 541 },
+        new { Sigla = "BAR", Nome = "Barcelona",        Cor = "#A50044", Txt = "#fff",    LogoId = 529 },
+        new { Sigla = "BAY", Nome = "Bayern Munique",   Cor = "#DC052D", Txt = "#fff",    LogoId = 157 },
+        new { Sigla = "BVB", Nome = "B. Dortmund",      Cor = "#FDE100", Txt = "#0a0e14", LogoId = 165 },
+        new { Sigla = "INT", Nome = "Inter Milao",      Cor = "#0068A8", Txt = "#fff",    LogoId = 505 },
+        new { Sigla = "MIL", Nome = "AC Milan",         Cor = "#FB090B", Txt = "#fff",    LogoId = 489 },
+        new { Sigla = "NAP", Nome = "Napoli",           Cor = "#12A0D7", Txt = "#fff",    LogoId = 492 },
+        new { Sigla = "PSG", Nome = "PSG",              Cor = "#004170", Txt = "#fff",    LogoId =  85 },
+        new { Sigla = "JUV", Nome = "Juventus",         Cor = "#111111", Txt = "#fff",    LogoId = 496 },
+        new { Sigla = "FLA", Nome = "Flamengo",         Cor = "#E10E0E", Txt = "#fff",    LogoId = 127 },
+        new { Sigla = "PAL", Nome = "Palmeiras",        Cor = "#006437", Txt = "#fff",    LogoId = 121 },
+        new { Sigla = "COR", Nome = "Corinthians",      Cor = "#0a0e14", Txt = "#fff",    LogoId = 131 },
+        new { Sigla = "SAO", Nome = "Sao Paulo",        Cor = "#E30613", Txt = "#fff",    LogoId = 126 },
+        new { Sigla = "BEN", Nome = "Benfica",          Cor = "#E20613", Txt = "#fff",    LogoId = 211 },
+        new { Sigla = "POR", Nome = "Porto",            Cor = "#00428C", Txt = "#fff",    LogoId = 212 }
+    };
 }
 
-<div class="hero fade-up">
-    <h1 class="hero-title">VarzeaOnline</h1>
-    <p class="hero-sub">Organize seus campeonatos de FIFA como um profissional</p>
-    <a href="@Url.Action("Create", "Campeonato")" class="ea-btn ea-btn-green ea-btn-lg">
-        <i class="bi bi-plus-circle-fill"></i> Criar Campeonato
-    </a>
-</div>
+@* ===== HERO ===== *@
+<section class="home-hero fade-up">
+    <div class="home-hero-grid" aria-hidden="true"></div>
+    <span class="home-hero-orb home-hero-orb-1" aria-hidden="true"></span>
+    <span class="home-hero-orb home-hero-orb-2" aria-hidden="true"></span>
+    <span class="home-hero-orb home-hero-orb-3" aria-hidden="true"></span>
 
-<div class="row g-4" style="margin-bottom: 3rem;">
-    <div class="col-md-4 fade-up fade-up-delay-1">
-        <div class="feat-card">
-            <span class="feat-icon">&#9917;</span>
-            <h3>Crie Campeonatos</h3>
-            <p>Pontos corridos, mata-mata ou fase de grupos. Escolha o formato ideal para sua galera.</p>
+    <div class="row align-items-center g-4 g-lg-5 home-hero-row">
+        <div class="col-lg-7">
+            <div class="home-hero-pill">
+                <span class="live-dot"></span>
+                <span><strong>12</strong> campeonatos ao vivo agora</span>
+            </div>
+
+            <h1 class="home-hero-title">
+                Domine seu
+                <span class="home-hero-title-accent">campeonato</span>
+            </h1>
+
+            <p class="home-hero-sub">
+                A plataforma definitiva pra organizar torneios de FIFA / EA FC com a sua galera.
+                Pontos corridos, mata-mata, classificacao automatica &mdash; tudo em um lugar.
+            </p>
+
+            <div class="home-hero-cta">
+                @if (Request.IsAuthenticated)
+                {
+                    <a href="@Url.Action("Create", "Campeonato")" class="ea-btn ea-btn-green ea-btn-lg">
+                        <i class="bi bi-controller"></i> Criar Campeonato
+                    </a>
+                    <a href="@Url.Action("Index", "Campeonato")" class="ea-btn ea-btn-ghost ea-btn-lg">
+                        <i class="bi bi-trophy"></i> Meus Torneios
+                    </a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Cadastro", "Usuario")" class="ea-btn ea-btn-green ea-btn-lg">
+                        <i class="bi bi-rocket-takeoff-fill"></i> Comecar agora
+                    </a>
+                    <a href="@Url.Action("Login", "Usuario")" class="ea-btn ea-btn-ghost ea-btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Entrar
+                    </a>
+                }
+            </div>
+
+            <div class="home-hero-meta">
+                <span><i class="bi bi-lightning-charge-fill"></i> Setup em 60s</span>
+                <span><i class="bi bi-shield-check"></i> 100% gratuito</span>
+                <span><i class="bi bi-people-fill"></i> Pra qualquer galera</span>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="live-widget glass-card">
+                <div class="live-widget-head">
+                    <span class="live-badge">
+                        <span class="live-dot"></span> FINAL
+                    </span>
+                    <span class="live-widget-min">90+2'</span>
+                </div>
+                <div class="live-widget-body">
+                    <div class="live-widget-team">
+                        <img class="match-badge"
+                             src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@main/flags/4x3/br.svg"
+                             alt="Brasil"
+                             loading="lazy"
+                             onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+                        <span class="match-badge-fallback club-chip" style="--chip-color:#009C3B;">BRA</span>
+                        <span class="live-widget-team-name">Brasil</span>
+                    </div>
+                    <div class="live-widget-score">
+                        <span class="live-widget-score-num">7</span>
+                        <span class="live-widget-score-sep">&times;</span>
+                        <span class="live-widget-score-num">1</span>
+                    </div>
+                    <div class="live-widget-team live-widget-team-away">
+                        <img class="match-badge"
+                             src="https://cdn.jsdelivr.net/gh/lipis/flag-icons@main/flags/4x3/de.svg"
+                             alt="Alemanha"
+                             loading="lazy"
+                             onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+                        <span class="match-badge-fallback club-chip" style="--chip-color:#DD0000;">ALE</span>
+                        <span class="live-widget-team-name">Alemanha</span>
+                    </div>
+                </div>
+                <div class="live-widget-foot">
+                    <i class="bi bi-trophy-fill"></i> Final &middot; Copa do Mundo 2014
+                </div>
+            </div>
         </div>
     </div>
-    <div class="col-md-4 fade-up fade-up-delay-2">
-        <div class="feat-card">
-            <span class="feat-icon">&#127942;</span>
-            <h3>Times Reais</h3>
-            <p>Mais de 50 times de ligas como Premier League, La Liga, Serie A e Brasileirao.</p>
+</section>
+
+@* ===== STATS STRIP ===== *@
+<section class="stats-strip fade-up fade-up-delay-1">
+    <div class="row g-3">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card glass-card">
+                <i class="bi bi-trophy-fill stat-card-icon"></i>
+                <div class="stat-card-value">147</div>
+                <div class="stat-card-label">Campeonatos criados</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card glass-card">
+                <i class="bi bi-people-fill stat-card-icon stat-card-icon-blue"></i>
+                <div class="stat-card-value">2.4K</div>
+                <div class="stat-card-label">Jogadores ativos</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card glass-card">
+                <i class="bi bi-flag-fill stat-card-icon stat-card-icon-gold"></i>
+                <div class="stat-card-value">52</div>
+                <div class="stat-card-label">Times disponiveis</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card glass-card">
+                <i class="bi bi-controller stat-card-icon stat-card-icon-red"></i>
+                <div class="stat-card-value">3.8K</div>
+                <div class="stat-card-label">Partidas jogadas</div>
+            </div>
         </div>
     </div>
-    <div class="col-md-4 fade-up fade-up-delay-3">
-        <div class="feat-card">
-            <span class="feat-icon">&#128202;</span>
-            <h3>Classificacao</h3>
-            <p>Tabela automatica com pontos, vitorias, saldo de gols e muito mais.</p>
+</section>
+
+@* ===== CLUBS MARQUEE ===== *@
+<section class="clubs-section fade-up">
+    <div class="section-head">
+        <span class="section-eyebrow">Times disponiveis</span>
+        <h2 class="section-title">Os maiores clubes do mundo</h2>
+        <p class="section-desc">
+            Premier League, La Liga, Serie A, Bundesliga, Brasileirao e mais &mdash; escolha o time que vai te representar no torneio.
+        </p>
+    </div>
+    <div class="clubs-marquee">
+        <div class="clubs-track">
+            @for (int pass = 0; pass < 2; pass++)
+            {
+                foreach (var c in clubs)
+                {
+                    <span class="club-pill">
+                        <img class="club-logo"
+                             src="https://media.api-sports.io/football/teams/@(c.LogoId).png"
+                             alt="@c.Nome"
+                             loading="lazy"
+                             onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+                        <span class="club-chip club-chip-fallback" style="--chip-color:@c.Cor;color:@c.Txt;">@c.Sigla</span>
+                        @c.Nome
+                    </span>
+                }
+            }
         </div>
     </div>
-</div>
+</section>
+
+@* ===== FEATURED CHAMPIONSHIPS ===== *@
+<section class="featured-section fade-up fade-up-delay-2">
+    <div class="section-head section-head-row">
+        <div>
+            <span class="section-eyebrow">Em destaque</span>
+            <h2 class="section-title">Torneios da semana</h2>
+        </div>
+        <a href="@Url.Action("Index", "Campeonato")" class="ea-btn ea-btn-ghost ea-btn-sm d-none d-sm-inline-flex">
+            Ver todos <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <article class="featured-card glass-card featured-card-live">
+                <header class="featured-card-top">
+                    <span class="ea-badge ea-badge-green">
+                        <span class="live-dot"></span> Ao vivo
+                    </span>
+                    <span class="featured-card-format">Pontos corridos</span>
+                </header>
+                <h3 class="featured-card-title">Liga dos Amigos</h3>
+                <p class="featured-card-meta">
+                    <i class="bi bi-people-fill"></i> 16 jogadores
+                    <span class="featured-card-sep">&middot;</span>
+                    <i class="bi bi-arrow-repeat"></i> Rodada 7 / 15
+                </p>
+                <div class="featured-card-progress">
+                    <div class="ea-progress">
+                        <div class="ea-progress-bar" style="width:47%"></div>
+                    </div>
+                    <span class="featured-card-progress-label">47%</span>
+                </div>
+                <footer class="featured-card-foot">
+                    <span class="featured-card-leader">
+                        <i class="bi bi-trophy-fill"></i> Lider: <strong>Carlos M.</strong>
+                    </span>
+                </footer>
+            </article>
+        </div>
+
+        <div class="col-md-4">
+            <article class="featured-card glass-card featured-card-soon">
+                <header class="featured-card-top">
+                    <span class="ea-badge ea-badge-blue">Em breve</span>
+                    <span class="featured-card-format">Mata-mata</span>
+                </header>
+                <h3 class="featured-card-title">Copa Varzea 2026</h3>
+                <p class="featured-card-meta">
+                    <i class="bi bi-people-fill"></i> 32 jogadores
+                    <span class="featured-card-sep">&middot;</span>
+                    <i class="bi bi-calendar-event"></i> Comeca em 2 dias
+                </p>
+                <div class="featured-card-progress">
+                    <div class="ea-progress">
+                        <div class="ea-progress-bar" style="width:0%"></div>
+                    </div>
+                    <span class="featured-card-progress-label">Aguardando</span>
+                </div>
+                <footer class="featured-card-foot">
+                    <span class="featured-card-leader">
+                        <i class="bi bi-clock-history"></i> Inscricoes abertas
+                    </span>
+                </footer>
+            </article>
+        </div>
+
+        <div class="col-md-4">
+            <article class="featured-card glass-card featured-card-done">
+                <header class="featured-card-top">
+                    <span class="ea-badge ea-badge-gold">Finalizado</span>
+                    <span class="featured-card-format">Fase de grupos</span>
+                </header>
+                <h3 class="featured-card-title">Champions Friends</h3>
+                <p class="featured-card-meta">
+                    <i class="bi bi-people-fill"></i> 16 jogadores
+                    <span class="featured-card-sep">&middot;</span>
+                    <i class="bi bi-calendar-check"></i> Concluido
+                </p>
+                <div class="featured-card-progress">
+                    <div class="ea-progress">
+                        <div class="ea-progress-bar featured-progress-bar-gold" style="width:100%"></div>
+                    </div>
+                    <span class="featured-card-progress-label">100%</span>
+                </div>
+                <footer class="featured-card-foot">
+                    <span class="featured-card-leader">
+                        <i class="bi bi-trophy-fill featured-icon-gold"></i> Campeao: <strong>Lucas T.</strong>
+                    </span>
+                </footer>
+            </article>
+        </div>
+    </div>
+</section>
+
+@* ===== FEATURES ===== *@
+<section class="features-section fade-up">
+    <div class="section-head">
+        <span class="section-eyebrow">Como funciona</span>
+        <h2 class="section-title">Feito pra quem leva a serio</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feat-card glass-card">
+                <div class="feat-card-icon-wrap">
+                    <i class="bi bi-controller"></i>
+                </div>
+                <h3>Crie campeonatos</h3>
+                <p>Pontos corridos ou mata-mata. Escolha o formato ideal pra sua galera em poucos cliques.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feat-card glass-card">
+                <div class="feat-card-icon-wrap feat-card-icon-wrap-gold">
+                    <i class="bi bi-trophy-fill"></i>
+                </div>
+                <h3>+50 times reais</h3>
+                <p>Premier League, La Liga, Bundesliga, Brasileirao, selecoes &mdash; e ninguem pega o mesmo time.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feat-card glass-card">
+                <div class="feat-card-icon-wrap feat-card-icon-wrap-blue">
+                    <i class="bi bi-bar-chart-fill"></i>
+                </div>
+                <h3>Tabela automatica</h3>
+                <p>Pontos, vitorias, saldo de gols, lider em destaque. A classificacao atualiza sozinha apos cada rodada.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ===== CTA BANNER ===== *@
+<section class="cta-banner fade-up">
+    <span class="cta-banner-orb" aria-hidden="true"></span>
+    <div class="cta-banner-inner">
+        <span class="section-eyebrow">Bora comecar?</span>
+        <h2 class="cta-banner-title">Sua proxima final comeca aqui</h2>
+        <p class="cta-banner-desc">
+            Crie sua conta gratis e organize o primeiro campeonato em menos de um minuto.
+        </p>
+        <div class="cta-banner-cta">
+            @if (Request.IsAuthenticated)
+            {
+                <a href="@Url.Action("Create", "Campeonato")" class="ea-btn ea-btn-green ea-btn-lg">
+                    <i class="bi bi-plus-circle-fill"></i> Criar campeonato
+                </a>
+            }
+            else
+            {
+                <a href="@Url.Action("Cadastro", "Usuario")" class="ea-btn ea-btn-green ea-btn-lg">
+                    <i class="bi bi-person-plus-fill"></i> Criar conta gratis
+                </a>
+                <a href="@Url.Action("Login", "Usuario")" class="ea-btn ea-btn-ghost ea-btn-lg">
+                    Ja tenho conta
+                </a>
+            }
+        </div>
+    </div>
+</section>

@@ -44,6 +44,14 @@
     box-sizing: border-box;
 }
 
+/* Allow full-bleed children (e.g. .clubs-marquee) to extend past the
+   1100px .body-content without producing a horizontal scrollbar.
+   `clip` is preferred over `hidden` because it doesn't create a scroll
+   container, so .navbar's position: sticky is unaffected. */
+html {
+    overflow-x: clip;
+}
+
 body {
     background: var(--bg-body) !important;
     color: var(--text-primary) !important;
@@ -1004,5 +1012,946 @@ footer {
 
     .match-score-number {
         font-size: 1.6rem;
+    }
+}
+
+/* ============================================================
+   HOME / LANDING PAGE
+   Futuristic, glassmorphic, EA-FC inspired components.
+   All names are scoped (.home-hero-*, .stat-card, .club-pill,
+   .live-widget, .featured-card, .cta-banner) so they coexist
+   with the legacy .hero / .hero-title rules above.
+   ============================================================ */
+
+/* ----- Reusable: glass card ----- */
+.glass-card {
+    background: linear-gradient(135deg, rgba(21, 27, 35, 0.85) 0%, rgba(14, 17, 23, 0.7) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    position: relative;
+    overflow: hidden;
+}
+
+    .glass-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, rgba(0, 230, 118, 0.22) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(66, 165, 245, 0.16) 100%);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+/* ----- Reusable: section heading ----- */
+.section-head {
+    margin: 0 0 2rem;
+}
+
+.section-head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.section-eyebrow {
+    display: inline-block;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+}
+
+.section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 0;
+    line-height: 1.15;
+    color: var(--text-primary);
+}
+
+.section-desc {
+    color: var(--text-secondary);
+    font-size: 0.98rem;
+    max-width: 640px;
+    margin: 12px 0 0;
+    line-height: 1.6;
+}
+
+/* ----- Reusable: pulsing live indicator ----- */
+.live-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.55);
+    animation: pulse-dot 1.8s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(239, 83, 80, 0.15);
+    border: 1px solid rgba(239, 83, 80, 0.3);
+    color: var(--red);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+}
+
+    .live-badge .live-dot {
+        background: var(--red);
+        box-shadow: 0 0 0 0 rgba(239, 83, 80, 0.55);
+        animation-name: pulse-dot-red;
+    }
+
+/* ----- Reusable: club chip (monogram badge) ----- */
+.club-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 9px;
+    border-radius: 9px;
+    background: var(--chip-color, var(--green));
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 800;
+    font-size: 0.82rem;
+    letter-spacing: 0.8px;
+    flex-shrink: 0;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* ============================================================
+   HOME HERO
+   ============================================================ */
+.home-hero {
+    position: relative;
+    padding: 80px 40px 70px;
+    margin-bottom: 4rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 20% 0%, rgba(0, 230, 118, 0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 100%, rgba(66, 165, 245, 0.06) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(21, 27, 35, 0.6) 0%, rgba(14, 17, 23, 0.4) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    isolation: isolate;
+}
+
+.home-hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0, 230, 118, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 230, 118, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 10%, transparent 75%);
+    mask-image: radial-gradient(ellipse at center, #000 10%, transparent 75%);
+    pointer-events: none;
+    opacity: 0.7;
+    z-index: 0;
+}
+
+.home-hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+    z-index: 0;
+    animation: float-y 9s ease-in-out infinite;
+    will-change: transform;
+}
+
+.home-hero-orb-1 {
+    width: 280px;
+    height: 280px;
+    background: var(--green);
+    top: -80px;
+    left: -50px;
+    opacity: 0.35;
+}
+
+.home-hero-orb-2 {
+    width: 220px;
+    height: 220px;
+    background: var(--blue);
+    bottom: -60px;
+    right: 12%;
+    opacity: 0.28;
+    animation-delay: -3s;
+}
+
+.home-hero-orb-3 {
+    width: 180px;
+    height: 180px;
+    background: var(--gold);
+    top: 35%;
+    right: -50px;
+    opacity: 0.18;
+    animation-delay: -5s;
+}
+
+.home-hero-row {
+    position: relative;
+    z-index: 1;
+}
+
+.home-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: rgba(0, 230, 118, 0.08);
+    border: 1px solid rgba(0, 230, 118, 0.25);
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-bottom: 28px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+    .home-hero-pill strong {
+        color: var(--green);
+        font-weight: 700;
+    }
+
+.home-hero-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 6vw, 4.6rem);
+    line-height: 1.02;
+    letter-spacing: 1px;
+    margin: 0 0 1.2rem;
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.home-hero-title-accent {
+    background: var(--gradient-green);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    display: inline-block;
+    position: relative;
+}
+
+.home-hero-sub {
+    color: var(--text-secondary);
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 560px;
+    margin: 0 0 2rem;
+}
+
+.home-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 1.8rem;
+}
+
+.home-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+    .home-hero-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .home-hero-meta i {
+        color: var(--green);
+        font-size: 1rem;
+    }
+
+/* ----- Live match widget (hero side) ----- */
+.live-widget {
+    padding: 22px;
+    max-width: 420px;
+    margin-left: auto;
+    box-shadow: var(--shadow);
+}
+
+.live-widget-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.live-widget-min {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+}
+
+.live-widget-body {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 0 4px;
+}
+
+.live-widget-team {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.live-widget-team-away {
+    align-items: flex-end;
+}
+
+.live-widget-team-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+/* Match badge (Brasil x Alemanha hero widget). Falls back to .club-chip via onerror. */
+.match-badge {
+    display: inline-block;
+    width: 56px;
+    height: 42px;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 4px;
+    flex-shrink: 0;
+    transition: transform 0.3s ease, filter 0.3s ease;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.3)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+    .match-badge:hover {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.55)) drop-shadow(0 6px 18px rgba(0, 230, 118, 0.45));
+    }
+
+/* Hidden until the <img> errors out, then revealed via inline onerror. */
+.match-badge-fallback {
+    display: none;
+}
+
+.live-widget-score {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.live-widget-score-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 800;
+    font-size: 2.4rem;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.live-widget-score-sep {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+.live-widget-foot {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .live-widget-foot i {
+        color: var(--green);
+    }
+
+/* ============================================================
+   STATS STRIP
+   ============================================================ */
+.stats-strip {
+    margin-bottom: 4rem;
+}
+
+.stat-card {
+    padding: 24px 22px;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0, 230, 118, 0.25);
+        box-shadow: var(--glow-green);
+    }
+
+.stat-card-icon {
+    font-size: 1.4rem;
+    color: var(--green);
+    display: block;
+    margin-bottom: 14px;
+}
+
+.stat-card-icon-blue {
+    color: var(--blue);
+}
+
+.stat-card-icon-gold {
+    color: var(--gold);
+}
+
+.stat-card-icon-red {
+    color: var(--red);
+}
+
+.stat-card-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+}
+
+.stat-card-label {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   CLUBS MARQUEE
+   ============================================================ */
+.clubs-section {
+    margin-bottom: 4rem;
+}
+
+.clubs-marquee {
+    position: relative;
+    overflow: hidden;
+    padding: 18px 0;
+    /* Full-bleed: break out of the 1100px .body-content container so the
+       track spans the entire viewport width. Paired with html { overflow-x: clip }
+       to prevent horizontal scrollbar. */
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.clubs-track {
+    display: flex;
+    gap: 14px;
+    width: max-content;
+    animation: marquee 55s linear infinite;
+    will-change: transform;
+}
+
+.clubs-marquee:hover .clubs-track {
+    animation-play-state: paused;
+}
+
+.club-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px 8px 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+    cursor: default;
+}
+
+    .club-pill:hover {
+        border-color: rgba(0, 230, 118, 0.35);
+        color: var(--text-primary);
+        background: var(--bg-card-hover);
+        transform: translateY(-2px);
+    }
+
+/* Real club badge — primary visual. Falls back to .club-chip via onerror. */
+.club-logo {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    object-position: center;
+    flex-shrink: 0;
+    transition: transform 0.3s ease, filter 0.3s ease;
+    /* Subtle white halo separates dark crests (Juventus, Corinthians) from the dark pill bg */
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.club-pill:hover .club-logo {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5)) drop-shadow(0 4px 10px rgba(0, 230, 118, 0.35));
+}
+
+/* Hidden until the <img> errors out, then shown via inline onerror. */
+.club-chip-fallback {
+    display: none;
+}
+
+/* ============================================================
+   FEATURED CHAMPIONSHIPS
+   ============================================================ */
+.featured-section {
+    margin-bottom: 4rem;
+}
+
+.featured-card {
+    padding: 24px;
+    height: 100%;
+    transition: all 0.35s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+    .featured-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0, 230, 118, 0.3);
+        box-shadow: var(--glow-green);
+    }
+
+.featured-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.featured-card-format {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.featured-card-title {
+    font-size: 1.35rem;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.featured-card-meta {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    margin: 0;
+    line-height: 1.7;
+}
+
+    .featured-card-meta i {
+        color: var(--green);
+        margin-right: 4px;
+    }
+
+.featured-card-sep {
+    margin: 0 6px;
+    color: var(--text-muted);
+}
+
+.featured-card-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+    .featured-card-progress .ea-progress {
+        flex: 1;
+        margin: 0;
+    }
+
+.featured-card-progress-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    min-width: 70px;
+    text-align: right;
+}
+
+.featured-progress-bar-gold {
+    background: var(--gradient-gold) !important;
+}
+
+.featured-card-foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.featured-card-leader {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .featured-card-leader i {
+        color: var(--green);
+    }
+
+    .featured-card-leader strong {
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+.featured-icon-gold {
+    color: var(--gold) !important;
+}
+
+/* Left-bar accent on live featured card */
+.featured-card-live::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--gradient-green);
+    border-top-left-radius: var(--radius);
+    border-bottom-left-radius: var(--radius);
+    z-index: 1;
+}
+
+.featured-card-soon::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--gradient-blue);
+    border-top-left-radius: var(--radius);
+    border-bottom-left-radius: var(--radius);
+    z-index: 1;
+}
+
+.featured-card-done::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--gradient-gold);
+    border-top-left-radius: var(--radius);
+    border-bottom-left-radius: var(--radius);
+    z-index: 1;
+}
+
+/* ============================================================
+   FEATURE CARDS (upgraded)
+   ============================================================ */
+.features-section {
+    margin-bottom: 4rem;
+}
+
+    .features-section .feat-card {
+        padding: 32px 28px;
+        text-align: left;
+    }
+
+.feat-card-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba(0, 230, 118, 0.1);
+    border: 1px solid rgba(0, 230, 118, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+    transition: all 0.3s ease;
+}
+
+    .feat-card-icon-wrap i {
+        font-size: 1.55rem;
+        color: var(--green);
+    }
+
+.feat-card-icon-wrap-gold {
+    background: rgba(255, 202, 40, 0.1);
+    border-color: rgba(255, 202, 40, 0.25);
+}
+
+    .feat-card-icon-wrap-gold i {
+        color: var(--gold);
+    }
+
+.feat-card-icon-wrap-blue {
+    background: rgba(66, 165, 245, 0.1);
+    border-color: rgba(66, 165, 245, 0.25);
+}
+
+    .feat-card-icon-wrap-blue i {
+        color: var(--blue);
+    }
+
+.features-section .feat-card:hover .feat-card-icon-wrap {
+    transform: scale(1.08) rotate(-3deg);
+}
+
+/* ============================================================
+   CTA BANNER
+   ============================================================ */
+.cta-banner {
+    position: relative;
+    padding: 64px 40px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 100%, rgba(0, 230, 118, 0.14) 0%, transparent 60%),
+        linear-gradient(135deg, rgba(21, 27, 35, 0.95) 0%, rgba(14, 17, 23, 0.95) 100%);
+    border: 1px solid rgba(0, 230, 118, 0.18);
+    text-align: center;
+    margin-bottom: 2rem;
+    isolation: isolate;
+}
+
+.cta-banner-orb {
+    position: absolute;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: var(--green);
+    filter: blur(120px);
+    opacity: 0.18;
+    z-index: 0;
+    pointer-events: none;
+    animation: float-y 7s ease-in-out infinite;
+}
+
+.cta-banner-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.cta-banner-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 12px 0 14px;
+    line-height: 1.15;
+    color: var(--text-primary);
+}
+
+.cta-banner-desc {
+    color: var(--text-secondary);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    margin: 0 0 2rem;
+}
+
+.cta-banner-cta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+@keyframes float-y {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-22px);
+    }
+}
+
+@keyframes pulse-dot {
+    0% {
+        box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.55);
+    }
+
+    70% {
+        box-shadow: 0 0 0 9px rgba(0, 230, 118, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(0, 230, 118, 0);
+    }
+}
+
+@keyframes pulse-dot-red {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239, 83, 80, 0.55);
+    }
+
+    70% {
+        box-shadow: 0 0 0 8px rgba(239, 83, 80, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 83, 80, 0);
+    }
+}
+
+@keyframes marquee {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* ============================================================
+   HOME RESPONSIVE
+   ============================================================ */
+@media (max-width: 991px) {
+    .home-hero {
+        padding: 60px 28px 50px;
+    }
+
+    .live-widget {
+        margin: 0 auto;
+        max-width: 480px;
+    }
+
+    .home-hero-orb-2 {
+        right: -40px;
+        bottom: -80px;
+    }
+}
+
+@media (max-width: 575px) {
+    .home-hero {
+        padding: 48px 20px 40px;
+    }
+
+    .home-hero-pill {
+        font-size: 0.76rem;
+        padding: 6px 12px;
+        margin-bottom: 20px;
+    }
+
+    .home-hero-meta {
+        gap: 14px;
+        font-size: 0.78rem;
+    }
+
+    .home-hero-cta .ea-btn {
+        flex: 1;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .live-widget {
+        padding: 18px;
+    }
+
+    .live-widget-score-num {
+        font-size: 1.9rem;
+    }
+
+    .match-badge {
+        width: 48px;
+        height: 36px;
+    }
+
+    .stat-card {
+        padding: 18px 16px;
+    }
+
+    .stat-card-value {
+        font-size: 1.55rem;
+    }
+
+    .stat-card-label {
+        font-size: 0.76rem;
+    }
+
+    .clubs-track {
+        animation-duration: 38s;
+    }
+
+    .cta-banner {
+        padding: 48px 20px;
+    }
+}
+
+/* Reduced motion: kill scroll/float/pulse animations */
+@media (prefers-reduced-motion: reduce) {
+    .home-hero-orb,
+    .clubs-track,
+    .live-dot,
+    .cta-banner-orb {
+        animation: none !important;
+    }
+
+    .fade-up,
+    .fade-up-delay-1,
+    .fade-up-delay-2,
+    .fade-up-delay-3 {
+        animation: none !important;
+        opacity: 1 !important;
     }
 }
