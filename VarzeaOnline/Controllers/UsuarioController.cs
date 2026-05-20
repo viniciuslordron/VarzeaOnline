@@ -93,24 +93,32 @@ namespace VarzeaOnline.Controllers
                     string.IsNullOrWhiteSpace(senha) || string.IsNullOrWhiteSpace(confirmarSenha))
                 {
                     ViewBag.Erro = "Todos os campos são obrigatórios.";
+                    ViewBag.NomeValue = nome;
+                    ViewBag.EmailValue = email;
                     return View();
                 }
 
                 if (senha.Length < 6)
                 {
                     ViewBag.Erro = "A senha deve ter pelo menos 6 caracteres.";
+                    ViewBag.NomeValue = nome;
+                    ViewBag.EmailValue = email;
                     return View();
                 }
 
                 if (senha != confirmarSenha)
                 {
                     ViewBag.Erro = "As senhas não coincidem.";
+                    ViewBag.NomeValue = nome;
+                    ViewBag.EmailValue = email;
                     return View();
                 }
 
                 if (db.Usuarios.Any(u => u.Email == email))
                 {
                     ViewBag.Erro = "Este email já está cadastrado.";
+                    ViewBag.NomeValue = nome;
+                    ViewBag.EmailValue = email;
                     return View();
                 }
 
