@@ -1,5 +1,6 @@
 ﻿using System.Data.Entity;
-using static System.Data.Entity.Infrastructure.Design.Executor;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace VarzeaOnline.Migrations
 {
@@ -11,6 +12,17 @@ namespace VarzeaOnline.Migrations
         public Configuration()
         {
             AutomaticMigrationsEnabled = false;
+        }
+
+        private static string HashSHA256(string texto)
+        {
+            using (var sha = SHA256.Create())
+            {
+                var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(texto));
+                var sb = new StringBuilder();
+                foreach (var b in bytes) sb.Append(b.ToString("x2"));
+                return sb.ToString();
+            }
         }
 
         protected override void Seed(VarzeaOnline.Data.ApplicationDbContext context)
@@ -103,9 +115,9 @@ namespace VarzeaOnline.Migrations
                 new Time { Nome = "Belgica", Liga = "Selecao", Pais = "Belgica" }
             );
 
-            // Usuario Admin padrao
+            // Usuario Admin padrao — senha "admin123" armazenada como SHA256
             context.Usuarios.AddOrUpdate(u => u.Email,
-                new Usuario { Nome = "Admin", Email = "admin@fifa.com", Senha = "123" }
+                new Usuario { Nome = "Admin", Email = "admin@fifa.com", Senha = HashSHA256("admin123") }
             );
         }
     }
