@@ -1,8 +1,5 @@
 ﻿using System.Data.Entity;
-using System.Web.UI.WebControls;
-using VarzeaOnline.Migrations;
 using VarzeaOnline.Models;
-using static System.Data.Entity.Migrations.Model.UpdateDatabaseOperation;
 
 namespace VarzeaOnline.Data
 {
@@ -22,6 +19,7 @@ namespace VarzeaOnline.Data
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
+            modelBuilder.HasDefaultSchema("public");
             modelBuilder.Conventions.Remove<System.Data.Entity.ModelConfiguration.Conventions.OneToManyCascadeDeleteConvention>();
             modelBuilder.Conventions.Remove<System.Data.Entity.ModelConfiguration.Conventions.PluralizingTableNameConvention>();
 

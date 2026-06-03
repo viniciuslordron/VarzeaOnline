@@ -162,7 +162,7 @@
 
                         @foreach (var partida in rodada)
                         {
-                            @Html.Partial("_PartidaRow", partida, new ViewDataDictionary { { "isAtual", isAtual } })
+                            @Html.Partial("_PartidaRow", partida, new ViewDataDictionary { { "isAtual", isAtual }, { "isMataData", !isPontoCorrido } })
                         }
 
                         @if (isAtual && todasRegistradas)
@@ -210,7 +210,7 @@
 
                         @foreach (var partida in rodada)
                         {
-                            @Html.Partial("_PartidaRow", partida, new ViewDataDictionary { { "isAtual", isAtual } })
+                            @Html.Partial("_PartidaRow", partida, new ViewDataDictionary { { "isAtual", isAtual }, { "isMataData", !isPontoCorrido } })
                         }
 
                         @if (isAtual && todasRegistradas)
@@ -263,20 +263,6 @@ else if (Model.Status == "Aguardando Jogadores" || Model.Status == "Pronto para 
             </div>
         }
     </div>
-
-    if (Model.Status == "Pronto para Iniciar")
-    {
-        <div style="margin-top: 1rem;">
-            @using (Html.BeginForm("IniciarCampeonato", "Campeonato", FormMethod.Post))
-            {
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.IdCampeonato" />
-                <button type="submit" class="ea-btn ea-btn-green ea-btn-lg" onclick="return confirm('Iniciar o campeonato?')">
-                    <i class="bi bi-play-fill"></i> Iniciar Campeonato
-                </button>
-            }
-        </div>
-    }
 }
 
 <!-- CAMPEAO (Mata-Mata) -->
@@ -285,7 +271,10 @@ else if (Model.Status == "Aguardando Jogadores" || Model.Status == "Pronto para 
     var ultimaPartida = partidas.OrderByDescending(p => p.Rodada).First();
     int golsCasa = ultimaPartida.GolsCasa ?? 0;
     int golsFora = ultimaPartida.GolsFora ?? 0;
-    var campeao = golsCasa >= golsFora ? ultimaPartida.JogadorCasa : ultimaPartida.JogadorFora;
+    var campeao = golsCasa > golsFora ? ultimaPartida.JogadorCasa
+                : golsFora > golsCasa ? ultimaPartida.JogadorFora
+                : (ultimaPartida.PenaltisCasa ?? 0) >= (ultimaPartida.PenaltisFora ?? 0) ? ultimaPartida.JogadorCasa
+                : ultimaPartida.JogadorFora;
 
     <div class="ea-card fade-up" style="border-color: rgba(255, 202, 40, 0.4); box-shadow: 0 0 30px rgba(255, 202, 40, 0.15); margin-top: 2rem;">
         <div class="ea-card-body" style="text-align: center; padding: 40px;">
@@ -325,7 +314,18 @@ else if (Model.Status == "Aguardando Jogadores" || Model.Status == "Pronto para 
 }
 
 <!-- BOTOES -->
-<div style="margin-top: 2rem; margin-bottom: 3rem; display: flex; gap: 12px;">
+<div style="margin-top: 2rem; margin-bottom: 3rem; display: flex; gap: 12px; flex-wrap: wrap;">
+    @if (Model.Status == "Pronto para Iniciar")
+    {
+        using (Html.BeginForm("IniciarCampeonato", "Campeonato", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.IdCampeonato" />
+            <button type="submit" class="ea-btn ea-btn-green ea-btn-lg" onclick="return confirm('Iniciar o campeonato?')">
+                <i class="bi bi-play-fill"></i> Iniciar Campeonato
+            </button>
+        }
+    }
     @if (Model.Status == "Aguardando Jogadores")
     {
         <a href="@Url.Action("AdicionarJogadores", new { id = Model.IdCampeonato })" class="ea-btn ea-btn-blue">

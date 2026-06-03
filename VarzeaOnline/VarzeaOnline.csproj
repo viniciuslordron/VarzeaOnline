@@ -49,8 +49,29 @@
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
-    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    <Reference Include="EntityFramework6.Npgsql">
+      <HintPath>..\packages\EntityFramework6.Npgsql.6.4.3\lib\net461\EntityFramework6.Npgsql.dll</HintPath>
+    </Reference>
+    <Reference Include="Npgsql">
+      <HintPath>..\packages\Npgsql.4.1.3\lib\net461\Npgsql.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.1.0.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json">
+      <HintPath>..\packages\System.Text.Json.4.6.0\lib\net461\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.3\lib\netstandard2.0\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.6.0\lib\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory">
+      <HintPath>..\packages\System.Memory.4.5.3\lib\netstandard2.0\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Buffers">
+      <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System" />
@@ -134,21 +155,17 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="Migrations\202603301647155_InitialCreate.cs" />
-    <Compile Include="Migrations\202603301647155_InitialCreate.Designer.cs">
-      <DependentUpon>202603301647155_InitialCreate.cs</DependentUpon>
+    <Compile Include="Migrations\202605260000000_InitialCreate.cs" />
+    <Compile Include="Migrations\202605260000000_InitialCreate.Designer.cs">
+      <DependentUpon>202605260000000_InitialCreate.cs</DependentUpon>
     </Compile>
-    <Compile Include="Migrations\202603301653230_AtualizarSeed.cs" />
-    <Compile Include="Migrations\202603301653230_AtualizarSeed.Designer.cs">
-      <DependentUpon>202603301653230_AtualizarSeed.cs</DependentUpon>
+    <Compile Include="Migrations\202605272317066_FixSnapshot.cs" />
+    <Compile Include="Migrations\202605272317066_FixSnapshot.Designer.cs">
+      <DependentUpon>202605272317066_FixSnapshot.cs</DependentUpon>
     </Compile>
-    <Compile Include="Migrations\202604012038332_AtualizarModels.cs" />
-    <Compile Include="Migrations\202604012038332_AtualizarModels.Designer.cs">
-      <DependentUpon>202604012038332_AtualizarModels.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Migrations\202604012046400_AdicionarRodadas.cs" />
-    <Compile Include="Migrations\202604012046400_AdicionarRodadas.Designer.cs">
-      <DependentUpon>202604012046400_AdicionarRodadas.cs</DependentUpon>
+    <Compile Include="Migrations\202606030003084_AdicionarPenaltis.cs" />
+    <Compile Include="Migrations\202606030003084_AdicionarPenaltis.Designer.cs">
+      <DependentUpon>202606030003084_AdicionarPenaltis.cs</DependentUpon>
     </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Models\Campeonato.cs" />
@@ -185,6 +202,7 @@
     <Content Include="Scripts\bootstrap.esm.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
+    <None Include="Properties\PublishProfiles\VarzeaOnline20260527204717 - Web Deploy.pubxml" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
@@ -251,17 +269,14 @@
     <Content Include="Scripts\jquery-3.7.0.min.map" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Migrations\202603301647155_InitialCreate.resx">
-      <DependentUpon>202603301647155_InitialCreate.cs</DependentUpon>
+    <EmbeddedResource Include="Migrations\202605260000000_InitialCreate.resx">
+      <DependentUpon>202605260000000_InitialCreate.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202603301653230_AtualizarSeed.resx">
-      <DependentUpon>202603301653230_AtualizarSeed.cs</DependentUpon>
+    <EmbeddedResource Include="Migrations\202605272317066_FixSnapshot.resx">
+      <DependentUpon>202605272317066_FixSnapshot.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202604012038332_AtualizarModels.resx">
-      <DependentUpon>202604012038332_AtualizarModels.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Migrations\202604012046400_AdicionarRodadas.resx">
-      <DependentUpon>202604012046400_AdicionarRodadas.cs</DependentUpon>
+    <EmbeddedResource Include="Migrations\202606030003084_AdicionarPenaltis.resx">
+      <DependentUpon>202606030003084_AdicionarPenaltis.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>

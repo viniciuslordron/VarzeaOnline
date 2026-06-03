@@ -7,13 +7,13 @@ namespace VarzeaOnline.Migrations
     using System.Resources;
     
     [GeneratedCode("EntityFramework.Migrations", "6.5.1")]
-    public sealed partial class AtualizarModels : IMigrationMetadata
+    public sealed partial class FixSnapshot : IMigrationMetadata
     {
-        private readonly ResourceManager Resources = new ResourceManager(typeof(AtualizarModels));
+        private readonly ResourceManager Resources = new ResourceManager(typeof(FixSnapshot));
         
         string IMigrationMetadata.Id
         {
-            get { return "202604012038332_AtualizarModels"; }
+            get { return "202605272317066_FixSnapshot"; }
         }
         
         string IMigrationMetadata.Source

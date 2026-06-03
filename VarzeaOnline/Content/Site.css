@@ -751,7 +751,7 @@ footer {
     color: var(--text-muted);
 }
 
-    .empty-state i {
+    .empty-state > i {
         font-size: 3rem;
         margin-bottom: 1rem;
         display: block;
@@ -818,6 +818,12 @@ footer {
             width: 100%;
             justify-content: center;
         }
+
+    .ea-btn-lg {
+        padding: 9px 18px;
+        font-size: 0.88rem;
+        white-space: nowrap;
+    }
 
     .body-content {
         padding: 0 16px;
@@ -1008,6 +1014,8 @@ footer {
     .match-score {
         min-width: auto;
         padding: 8px 0;
+        width: 100%;
+        justify-content: center;
     }
 
     .match-score-number {

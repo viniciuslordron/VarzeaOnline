@@ -14,6 +14,9 @@ namespace VarzeaOnline.Models
         public int? GolsCasa { get; set; }
         public int? GolsFora { get; set; }
 
+        public int? PenaltisCasa { get; set; }
+        public int? PenaltisFora { get; set; }
+
         public bool ResultadoRegistrado { get; set; }
 
         public DateTime DataPartida { get; set; }

@@ -4,6 +4,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Net;
 using System.Web.Mvc;
+using System.Web.Security;
 using VarzeaOnline.Data;
 using VarzeaOnline.Models;
 
@@ -18,7 +19,10 @@ namespace VarzeaOnline.Controllers
         public ActionResult Index()
         {
             if (Session["UsuarioId"] == null)
+            {
+                FormsAuthentication.SignOut();
                 return RedirectToAction("Login", "Usuario");
+            }
 
             int usuarioId = (int)Session["UsuarioId"];
             var campeonatos = db.Campeonatos
@@ -317,23 +321,54 @@ namespace VarzeaOnline.Controllers
         }
 
         // =============================================
-        // REGISTRAR RESULTADO
+        // REGISTRAR GOLS
         // =============================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult RegistrarResultado(int IdPartida, int GolsCasa, int GolsFora)
+        public ActionResult RegistrarGols(int IdPartida, int GolsCasa, int GolsFora)
         {
-            var partida = db.Partidas.Find(IdPartida);
+            var partida = db.Partidas.Include(p => p.Campeonato).FirstOrDefault(p => p.IdPartida == IdPartida);
             if (partida == null)
                 return HttpNotFound();
 
             partida.GolsCasa = GolsCasa;
             partida.GolsFora = GolsFora;
+
+            bool isMataData = partida.Campeonato?.TipoCampeonato == "Mata-Mata";
+            bool empate = GolsCasa == GolsFora;
+
+            if (!isMataData || !empate)
+                partida.ResultadoRegistrado = true;
+            // Se mata-mata e empate: mantém ResultadoRegistrado = false, aguarda pênaltis
+
+            db.Entry(partida).State = EntityState.Modified;
+            db.SaveChanges();
+
+            return RedirectToAction("Details", new { id = partida.IdCampeonato });
+        }
+
+        // REGISTRAR PÊNALTIS
+        // =============================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult RegistrarPenaltis(int IdPartida, int PenaltisCasa, int PenaltisFora)
+        {
+            var partida = db.Partidas.Find(IdPartida);
+            if (partida == null)
+                return HttpNotFound();
+
+            if (PenaltisCasa == PenaltisFora)
+            {
+                TempData["Erro"] = "O placar de pênaltis não pode empatar. Informe um vencedor.";
+                return RedirectToAction("Details", new { id = partida.IdCampeonato });
+            }
+
+            partida.PenaltisCasa = PenaltisCasa;
+            partida.PenaltisFora = PenaltisFora;
             partida.ResultadoRegistrado = true;
             db.Entry(partida).State = EntityState.Modified;
             db.SaveChanges();
 
-            TempData["Sucesso"] = "Resultado registrado!";
             return RedirectToAction("Details", new { id = partida.IdCampeonato });
         }
 
@@ -424,11 +459,32 @@ namespace VarzeaOnline.Controllers
                     int golsFora = partida.GolsFora ?? 0;
 
                     if (golsCasa > golsFora)
+                    {
                         vencedores.Add(partida.IdJogadorCasa);
+                    }
                     else if (golsFora > golsCasa)
+                    {
                         vencedores.Add(partida.IdJogadorFora);
+                    }
                     else
-                        vencedores.Add(partida.IdJogadorCasa);
+                    {
+                        if (!partida.PenaltisCasa.HasValue || !partida.PenaltisFora.HasValue)
+                        {
+                            TempData["Erro"] = "A partida entre " + partida.JogadorCasa.NomeJogador + " e " + partida.JogadorFora.NomeJogador + " terminou empatada. Registre o resultado dos pênaltis antes de finalizar a rodada.";
+                            return RedirectToAction("Details", new { id = campeonato.IdCampeonato });
+                        }
+
+                        if (partida.PenaltisCasa == partida.PenaltisFora)
+                        {
+                            TempData["Erro"] = "O placar de pênaltis de " + partida.JogadorCasa.NomeJogador + " e " + partida.JogadorFora.NomeJogador + " também está empatado. Corrija o resultado.";
+                            return RedirectToAction("Details", new { id = campeonato.IdCampeonato });
+                        }
+
+                        if (partida.PenaltisCasa > partida.PenaltisFora)
+                            vencedores.Add(partida.IdJogadorCasa);
+                        else
+                            vencedores.Add(partida.IdJogadorFora);
+                    }
                 }
 
                 if (vencedores.Count == 1)

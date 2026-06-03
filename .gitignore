@@ -3,6 +3,10 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# Arquivos com credenciais - NUNCA commitar
+VarzeaOnline/ef6_migrate.config
+nuget.exe
+
 # dotenv files
 .env
 

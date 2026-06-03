@@ -1,44 +1,104 @@
-﻿@model VarzeaOnline.Models.Partida
+@model VarzeaOnline.Models.Partida
 
 @{
     bool isAtual = ViewData["isAtual"] != null && (bool)ViewData["isAtual"];
+    bool isMataData = ViewData["isMataData"] != null && (bool)ViewData["isMataData"];
+    bool temPenaltis = Model.PenaltisCasa.HasValue && Model.PenaltisFora.HasValue;
+    bool aguardandoPenaltis = isMataData && !Model.ResultadoRegistrado && Model.GolsCasa.HasValue;
 }
 
-<div class="match-row">
-    <div class="match-player match-player-home">
-        <span class="match-player-name">@Model.JogadorCasa.NomeJogador</span>
-        <span class="match-player-team">@Model.JogadorCasa.Time.Nome</span>
-    </div>
-
-    <div class="match-score">
-        @if (Model.ResultadoRegistrado)
-        {
+@if (aguardandoPenaltis && isAtual)
+{
+    <div class="match-row" style="flex-direction: column; gap: 4px; padding: 10px 0;">
+        <div style="text-align: center;">
             <span class="match-score-number">@Model.GolsCasa</span>
             <span class="match-score-x">x</span>
             <span class="match-score-number">@Model.GolsFora</span>
-        }
-        else if (isAtual)
-        {
-            using (Html.BeginForm("RegistrarResultado", "Campeonato", FormMethod.Post, new { @class = "match-form" }))
-            {
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="IdPartida" value="@Model.IdPartida" />
-                <input type="number" name="GolsCasa" class="match-input" min="0" value="0" required />
-                <span class="match-score-x">x</span>
-                <input type="number" name="GolsFora" class="match-input" min="0" value="0" required />
-                <button type="submit" class="ea-btn ea-btn-green ea-btn-sm" style="margin-left: 8px;">
-                    <i class="bi bi-check-lg"></i>
-                </button>
-            }
-        }
-        else
-        {
-            <span class="match-score-x" style="color: var(--text-muted);">vs</span>
-        }
+        </div>
+        <div style="display: flex; align-items: center; width: 100%;">
+            <div class="match-player match-player-home" style="flex: 1;">
+                <span class="match-player-name">@Model.JogadorCasa.NomeJogador</span>
+                <span class="match-player-team">@Model.JogadorCasa.Time.Nome</span>
+            </div>
+            <div class="match-score">
+                @using (Html.BeginForm("RegistrarPenaltis", "Campeonato", FormMethod.Post, new { @class = "match-form", style = "gap: 6px;" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="IdPartida" value="@Model.IdPartida" />
+                    <span style="font-size: 0.65rem; color: var(--text-muted);">pen.</span>
+                    <input type="number" name="PenaltisCasa" class="match-input" min="0" placeholder="?" style="width: 38px !important;" required />
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">-</span>
+                    <input type="number" name="PenaltisFora" class="match-input" min="0" placeholder="?" style="width: 38px !important;" required />
+                    <button type="submit" class="ea-btn ea-btn-green ea-btn-sm">
+                        <i class="bi bi-check-lg"></i>
+                    </button>
+                }
+            </div>
+            <div class="match-player match-player-away" style="flex: 1;">
+                <span class="match-player-name">@Model.JogadorFora.NomeJogador</span>
+                <span class="match-player-team">@Model.JogadorFora.Time.Nome</span>
+            </div>
+        </div>
     </div>
+}
+else
+{
+    <div class="match-row">
+        <div class="match-player match-player-home">
+            <span class="match-player-name">@Model.JogadorCasa.NomeJogador</span>
+            <span class="match-player-team">@Model.JogadorCasa.Time.Nome</span>
+        </div>
 
-    <div class="match-player match-player-away">
-        <span class="match-player-name">@Model.JogadorFora.NomeJogador</span>
-        <span class="match-player-team">@Model.JogadorFora.Time.Nome</span>
+        <div class="match-score">
+            @if (Model.ResultadoRegistrado)
+            {
+                if (isMataData && temPenaltis)
+                {
+                    <div style="text-align: center; line-height: 1.2;">
+                        <div>
+                            <span class="match-score-number">@Model.GolsCasa</span>
+                            <span class="match-score-x">x</span>
+                            <span class="match-score-number">@Model.GolsFora</span>
+                        </div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">
+                            pen. <strong style="color: @(Model.PenaltisCasa > Model.PenaltisFora ? "var(--green)" : "var(--text-secondary)")">@Model.PenaltisCasa</strong>
+                            <span style="color: var(--text-muted)">-</span>
+                            <strong style="color: @(Model.PenaltisFora > Model.PenaltisCasa ? "var(--green)" : "var(--text-secondary)")">@Model.PenaltisFora</strong>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <span class="match-score-number">@Model.GolsCasa</span>
+                    <span class="match-score-x">x</span>
+                    <span class="match-score-number">@Model.GolsFora</span>
+                }
+            }
+            else if (isAtual)
+            {
+                using (Html.BeginForm("RegistrarGols", "Campeonato", FormMethod.Post, new { @class = "match-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="IdPartida" value="@Model.IdPartida" />
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                        <input type="number" name="GolsCasa" class="match-input" min="0" value="0" required />
+                        <span class="match-score-x">x</span>
+                        <input type="number" name="GolsFora" class="match-input" min="0" value="0" required />
+                        <button type="submit" class="ea-btn ea-btn-green ea-btn-sm">
+                            <i class="bi bi-check-lg"></i>
+                        </button>
+                    </div>
+                }
+            }
+            else
+            {
+                <span class="match-score-x" style="color: var(--text-muted);">vs</span>
+            }
+        </div>
+
+        <div class="match-player match-player-away">
+            <span class="match-player-name">@Model.JogadorFora.NomeJogador</span>
+            <span class="match-player-team">@Model.JogadorFora.Time.Nome</span>
+        </div>
     </div>
-</div>
+}

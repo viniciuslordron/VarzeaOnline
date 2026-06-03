@@ -7,13 +7,13 @@ namespace VarzeaOnline.Migrations
     using System.Resources;
     
     [GeneratedCode("EntityFramework.Migrations", "6.5.1")]
-    public sealed partial class InitialCreate : IMigrationMetadata
+    public sealed partial class AdicionarPenaltis : IMigrationMetadata
     {
-        private readonly ResourceManager Resources = new ResourceManager(typeof(InitialCreate));
+        private readonly ResourceManager Resources = new ResourceManager(typeof(AdicionarPenaltis));
         
         string IMigrationMetadata.Id
         {
-            get { return "202603301647155_InitialCreate"; }
+            get { return "202606030003084_AdicionarPenaltis"; }
         }
         
         string IMigrationMetadata.Source
